@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>โป๊กเกอร์โต๊ะจริง — ชิพ & นาฬิกาจับเวลา</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --felt-core: #14633e;
+      --felt-mid: #0f5132;
+      --felt-edge: #0a3622;
+      --felt-line: rgba(245, 224, 150, 0.38);
+      --gold: #d4af37;
+      --gold-light: #f3d266;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: #0a0d0f;
+      color: #f1f5f9;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      background-image:
+        radial-gradient(ellipse at 50% 42%, rgba(20, 99, 62, 0.22) 0%, rgba(10, 13, 15, 0.96) 62%, #050708 100%);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0d0f; }
+    ::-webkit-scrollbar-thumb { background: #2c3a44; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    /* ================= ULTRA-REALISTIC POKER TABLE ================= */
+    .table-leather-bumper {
+      background: linear-gradient(155deg, #25272b 0%, #111214 48%, #202226 100%);
+      border-radius: 9999px;
+      padding: 10px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.85),
+        0 6px 20px rgba(0, 0, 0, 0.7),
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    .table-mahogany-rail {
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(0, 0, 0, 0.06) 2px,
+          transparent 5px
+        ),
+        linear-gradient(145deg, #6b3320 0%, #3d1b10 38%, #542718 65%, #2b120a 100%);
+      border-radius: 9999px;
+      padding: 14px;
+      box-shadow:
+        inset 0 2px 5px rgba(255, 205, 160, 0.28),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .table-brass-ring {
+      border-radius: 9999px;
+      padding: 3px;
+      background: linear-gradient(145deg, #f3d266 0%, #8f6b1e 35%, #d4af37 65%, #5c430e 100%);
+      box-shadow:
+        0 0 18px rgba(212, 175, 55, 0.22),
+        inset 0 1px 4px rgba(0, 0, 0, 0.8);
+      width: 100%;
+      height: 100%;
+    }
+
+    .table-felt {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 44%, var(--felt-core) 0%, var(--felt-mid) 52%, var(--felt-edge) 100%);
+      box-shadow:
+        inset 0 0 85px rgba(0, 0, 0, 0.7),
+        inset 0 0 24px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    /* Subtle woven felt texture noise */
+    .table-felt::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      opacity: 0.16;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.2) 0.6px, transparent 0.6px),
+        radial-gradient(rgba(0, 0, 0, 0.35) 0.6px, transparent 0.6px);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+    }
+
+    /* Crisp betting oval line */
+    .table-felt::after {
+      content: '';
+      position: absolute;
+      inset: 14px 20px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--felt-line);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    /* ================= PHYSICAL BOARD CARD SLOTS ================= */
+    .card-slot {
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .card-slot {
+        width: 44px;
+        height: 62px;
+        border-radius: 7px;
+      }
+    }
+
+    .card-slot.lit {
+      border: 1.5px solid rgba(243, 210, 102, 0.85);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(212, 175, 55, 0.14) 0px,
+          rgba(212, 175, 55, 0.14) 4px,
+          rgba(15, 23, 42, 0.45) 4px,
+          rgba(15, 23, 42, 0.45) 8px
+        );
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.5),
+        inset 0 0 10px rgba(243, 210, 102, 0.22);
+      animation: cardFlipPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardFlipPop {
+      0% { transform: scaleX(0.15) translateY(-6px); opacity: 0.3; }
+      100% { transform: scaleX(1) translateY(0); opacity: 1; }
+    }
+
+    /* ================= REALISTIC CASINO CHIPS ================= */
+    .poker-chip {
+      position: relative;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.58),
+        inset 0 2px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.48);
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .poker-chip::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 9999px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.82);
+      pointer-events: none;
+    }
+
+    .poker-chip-inner {
+      position: relative;
+      z-index: 2;
+      width: 64%;
+      height: 64%;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+      line-height: 1;
+      font-size: inherit;
+    }
+
+    .chip-btn:hover {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.72);
+    }
+    .chip-btn:active {
+      transform: translateY(1px) scale(0.94);
+    }
+
+    /* Compact stack dot beside player pod */
+    .chip-disc {
+      width: 14px;
+      height: 5px;
+      border-radius: 2px;
+      border: 0.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      margin-top: -2px;
+    }
+
+    /* ================= SEAT PODS & ACTIVE SPOTLIGHT ================= */
+    .seat-pos {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    @keyframes activeGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 2px #f3d266, 0 0 18px rgba(243, 210, 102, 0.55), 0 10px 24px rgba(0, 0, 0, 0.75);
+      }
+      50% {
+        box-shadow: 0 0 0 3px #fbbf24, 0 0 30px rgba(251, 191, 36, 0.9), 0 10px 24px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    @keyframes shuffleFlash {
+      0% { transform: scale(1); filter: brightness(1); }
+      35% { transform: scale(1.08); filter: brightness(1.45); border-color: #38bdf8; }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .seat-active {
+      animation: activeGlow 1.7s ease-in-out infinite;
+      border-color: #f3d266 !important;
+      z-index: 25;
+    }
+
+    .seat-shuffle-flash {
+      animation: shuffleFlash 0.55s ease;
+    }
+
+    .seat-folded {
+      opacity: 0.46;
+      filter: grayscale(0.65);
+    }
+
+    @keyframes timerPulseRed {
+      0%, 100% { color: #f87171; text-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+      50% { color: #fee2e2; text-shadow: 0 0 22px rgba(239, 68, 68, 1); }
+    }
+    .timer-danger {
+      animation: timerPulseRed 0.75s ease-in-out infinite;
+    }
+
+    @keyframes slideInChip {
+      0% { transform: translateY(8px) scale(0.8); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .bet-chip-anim {
+      animation: slideInChip 0.25s ease-out;
+    }
+
+    /* Mobile Table Reflow */
+    @media (max-width: 639px) {
+      .table-leather-bumper { padding: 6px; }
+      .table-mahogany-rail { padding: 8px; }
+      .table-felt::after { inset: 8px 12px; }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-[120] flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- =========================================================
+       TOP HEADER BAR
+       ========================================================= -->
+  <header class="h-12 shrink-0 px-2.5 sm:px-4 bg-[#080b0d]/95 border-b border-amber-500/25 flex items-center justify-between gap-2 z-30">
+    <!-- Left: Game Info Pills -->
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5 pr-1 shrink-0">
+        <span class="text-base sm:text-lg">♠️</span>
+        <span class="hidden lg:inline text-xs font-bold tracking-wide text-amber-300">โป๊กเกอร์โต๊ะจริง</span>
+      </div>
+      <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-semibold text-amber-300 mono shrink-0">
+        Hand #<span id="hdr-hand">1</span>
+      </span>
+      <button id="btn-hdr-blinds" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-200 mono shrink-0 transition" title="คลิกเพื่อแก้ไข Blinds / Ante">
+        SB/BB <span id="hdr-sb" class="text-amber-300 font-semibold">10</span>/<span id="hdr-bb" class="text-amber-300 font-semibold">20</span><span id="hdr-ante-wrap" class="hidden text-sky-300 ml-1">+A<span id="hdr-ante">0</span></span>
+      </button>
+      <span id="hdr-stage-pill" class="hidden sm:inline-flex px-2 py-0.5 rounded-lg bg-emerald-950/90 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 shrink-0">
+        Pre-Flop
+      </span>
+      <span id="hdr-blind-timer-pill" class="hidden px-2 py-0.5 rounded-lg bg-indigo-950/90 border border-indigo-400/50 text-[11px] font-semibold text-indigo-200 mono shrink-0" title="นับถอยหลังเปลี่ยนระดับ Blind">
+        Lv.<span id="hdr-blind-lv">1</span> ⏱ <span id="hdr-blind-cd">10:00</span>
+      </span>
+    </div>
+
+    <!-- Right: Utility Buttons -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button id="btn-undo" disabled class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none border border-slate-700 text-xs text-slate-200 flex items-center gap-1 transition" title="ย้อนกลับ (U)">
+        <span>🔄</span> <span class="hidden md:inline">ย้อนกลับ</span>
+      </button>
+      <button id="btn-open-log" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1 transition" title="ประวัติตา">
+        <span>📜</span> <span class="hidden md:inline">ประวัติ</span>
+      </button>
+      <button id="btn-mute" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition" title="เปิด/ปิดเสียง">
+        🔊
+      </button>
+      <button id="btn-open-settings" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-xs font-semibold text-amber-300 flex items-center gap-1 transition" title="ตั้งค่า & จัดการโต๊ะ">
+        <span>⚙️</span> <span class="hidden sm:inline">จัดการโต๊ะ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN POKER TABLE ARENA
+       ========================================================= -->
+  <main class="flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-hidden min-h-0">
+    <div class="w-full max-w-[1060px] h-full max-h-[540px] flex items-center justify-center relative">
+      <!-- Oval Wooden-Rail Poker Table -->
+      <div class="table-leather-bumper w-[92%] sm:w-[82%] h-[72%] sm:h-[78%]">
+        <div class="table-mahogany-rail">
+          <div class="table-brass-ring">
+            <div class="table-felt flex flex-col items-center justify-center px-3 py-2 text-center">
+
+              <!-- Total Pot & Stacked Chip Pile -->
+              <div class="relative z-10 flex flex-col items-center mb-1.5 sm:mb-2">
+                <div class="px-3.5 py-1 rounded-full bg-black/50 border border-amber-400/40 backdrop-blur-sm shadow-lg flex items-center gap-2">
+                  <span class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider">กองกลาง</span>
+                  <span id="tbl-total-pot" class="mono text-lg sm:text-2xl font-bold text-amber-300 leading-none">0</span>
+                </div>
+                <!-- Visual Greedy Chip Pile for Pot -->
+                <div id="tbl-pot-chips" class="flex items-center justify-center gap-1 mt-1 min-h-[18px] flex-wrap max-w-[260px]"></div>
+                <!-- Side Pots Pills -->
+                <div id="tbl-side-pots" class="flex flex-wrap items-center justify-center gap-1 mt-1"></div>
+              </div>
+
+              <!-- Real-Card Physical Board Guide (NO virtual card faces/ranks) -->
+              <div class="relative z-10 flex flex-col items-center gap-1.5 bg-black/28 border border-white/10 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 backdrop-blur-[2px]">
+                <div id="board-guide-text" class="text-[11px] sm:text-xs font-medium text-amber-200 tracking-wide">
+                  แจกไพ่จริงคนละ 2 ใบ
+                </div>
+                <div id="board-card-slots" class="flex items-center gap-1.5 sm:gap-2">
+                  <div class="card-slot" data-slot="0"><span class="text-[10px] text-white/25">1</span></div>
+                  <div class="card-slot" data-slot="1"><span class="text-[10px] text-white/25">2</span></div>
+                  <div class="card-slot" data-slot="2"><span class="text-[10px] text-white/25">3</span></div>
+                  <div class="card-slot" data-slot="3"><span class="text-[10px] text-white/25">4</span></div>
+                  <div class="card-slot" data-slot="4"><span class="text-[10px] text-white/25">5</span></div>
+                </div>
+              </div>
+
+              <!-- Deal / Shuffle Pause Overlay Pill -->
+              <div id="deal-pause-banner" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/45 backdrop-blur-[2px] rounded-full p-3">
+                <div class="bg-[#0e151a]/95 border-2 border-amber-400/75 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 shadow-2xl flex flex-col items-center gap-2 max-w-[92%]">
+                  <div class="text-xs sm:text-sm font-semibold text-amber-300 text-center">
+                    🃏 แจกไพ่จริง — คนแจก (D): <span id="deal-dealer-name" class="text-white font-bold">-</span>
+                  </div>
+                  <div class="text-[11px] text-slate-300 text-center">สับไพ่และแจกไพ่จริงให้เรียบร้อย แล้วกดเพื่อเริ่มจับเวลา</div>
+                  <button id="btn-deal-done" class="mt-1 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-sm shadow-lg transition active:scale-95">
+                    แจกเสร็จ → เริ่มจับเวลา! (Space)
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Seats Layer (Dynamically Positioned Around Oval) -->
+      <div id="seats-layer" class="absolute inset-0 pointer-events-none"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       BOTTOM ACTION DOCK & SHOT-CLOCK TIMER
+       ========================================================= -->
+  <footer class="shrink-0 bg-[#090d10]/98 border-t border-amber-500/30 px-2 sm:px-4 py-2 z-30 shadow-[0_-10px_30px_rgba(0,0,0,0.7)]">
+    <div class="max-w-[1060px] mx-auto flex flex-col gap-2">
+
+      <!-- Mode A: Normal Active Turn -->
+      <div id="dock-playing" class="flex flex-col gap-1.5">
+        <!-- Top Strip: Turn Info + Prominent Shot-Clock Timer -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-xs font-semibold text-amber-300 truncate max-w-[170px] sm:max-w-[240px]">
+              ตาของ: <span id="dock-player-name" class="text-white">-</span>
+            </span>
+            <span class="text-xs text-slate-400 mono hidden sm:inline">
+              คงเหลือ: <span id="dock-player-stack" class="text-white font-semibold">0</span>
+            </span>
+            <span class="text-xs text-slate-400 mono">
+              ต้องตาม: <span id="dock-to-call" class="text-emerald-400 font-semibold">0</span>
+            </span>
+          </div>
+
+          <!-- Shot-Clock Control Strip -->
+          <div id="shot-clock-wrap" class="flex items-center gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-2 bg-black/60 border border-slate-700 rounded-xl px-2.5 py-1">
+              <span id="shot-clock-display" class="mono text-base sm:text-xl font-extrabold text-emerald-400 leading-none min-w-[54px] text-center">00:30</span>
+              <div class="w-16 sm:w-24 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="shot-clock-bar" class="h-full bg-emerald-400 transition-all duration-200" style="width: 100%;"></div>
+              </div>
+            </div>
+            <button id="btn-timer-toggle" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 font-medium transition" title="พัก/เริ่มเวลา (Space)">
+              ⏸ พัก
+            </button>
+            <button id="btn-timer-add10" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-amber-300 mono font-semibold transition" title="เพิ่มเวลา 10 วินาที">
+              +10s
+            </button>
+            <button id="btn-use-tb" class="hidden px-2 py-1 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-400/50 text-[11px] text-sky-200 font-semibold transition">
+              TB +<span id="tb-add-sec">30</span>s (<span id="tb-rem-count">2</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Chip Tray + Bet Sizing -->
+        <div class="bg-[#10171c] border border-slate-700/80 rounded-2xl p-1.5 sm:p-2 flex flex-col gap-1.5">
+          <div class="flex flex-col md:flex-row md:items-center gap-1.5 sm:gap-2">
+            <!-- Target Bet Display & Controls -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="px-2.5 py-1 rounded-xl bg-black/55 border border-amber-400/40 flex items-center gap-1.5">
+                <span id="bet-target-label" class="text-[11px] text-slate-400">เกทับเป็น:</span>
+                <span id="bet-target-val" class="mono text-sm sm:text-base font-bold text-amber-300 min-w-[48px] text-right">0</span>
+                <span class="text-[10px] text-emerald-400 mono hidden sm:inline">(+<span id="bet-add-val">0</span>)</span>
+              </div>
+              <button id="btn-bet-minus" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition">-</button>
+              <button id="btn-bet-plus" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition">+</button>
+              <button id="btn-bet-reset" class="px-2 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-rose-300 transition">ล้าง</button>
+            </div>
+
+            <!-- Quick Sizing Presets -->
+            <div class="flex flex-wrap items-center gap-1 shrink-0">
+              <button data-q="min" class="q-bet-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 transition">Min</button>
+              <button data-q="half" class="q-bet-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 transition">1/2 Pot</button>
+              <button data-q="threeq" class="q-bet-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 transition">3/4 Pot</button>
+              <button data-q="pot" class="q-bet-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 transition">Pot</button>
+              <button data-q="allin" class="q-bet-btn px-2 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-[11px] text-rose-200 font-semibold transition">All-In</button>
+            </div>
+
+            <!-- Clickable Realistic Chip Tray -->
+            <div id="dock-chip-tray" class="flex-1 flex items-center md:justify-end gap-2 overflow-x-auto pb-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-fold" class="py-2 sm:py-2.5 rounded-xl bg-gradient-to-b from-rose-700 to-rose-900 hover:from-rose-600 hover:to-rose-800 border border-rose-500/50 text-white font-bold text-xs sm:text-sm shadow-lg transition active:scale-95">
+            หมอบ (Fold) <span class="hidden md:inline text-[10px] opacity-70">[F]</span>
+          </button>
+          <button id="btn-check-call" class="py-2 sm:py-2.5 rounded-xl bg-gradient-to-b from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 border border-emerald-400/50 text-white font-bold text-xs sm:text-sm shadow-lg transition active:scale-95 mono">
+            ผ่าน (Check)
+          </button>
+          <button id="btn-raise-confirm" class="py-2 sm:py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 border border-amber-200/60 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition active:scale-95 mono">
+            เกทับ (Raise)
+          </button>
+        </div>
+        <div class="hidden sm:flex items-center justify-center gap-4 text-[10px] text-slate-500">
+          <span>[F] หมอบ</span><span>[C] ผ่าน/ตาม</span><span>[R] เดิมพัน/เกทับ</span><span>[Space] พัก/เริ่มเวลา</span><span>[U] ย้อนกลับ</span>
+        </div>
+      </div>
+
+      <!-- Mode B: Auto All-In Runout Step-by-Step -->
+      <div id="dock-runout" class="hidden flex items-center justify-between gap-3 py-2">
+        <div class="text-xs sm:text-sm text-amber-200 font-medium">
+          ⚡ ผู้เล่น All-In หมดแล้ว! แจกไพ่กลางจริงตามลำดับ แล้วกดปุ่มเพื่อเปิดรอบถัดไป
+        </div>
+        <button id="btn-runout-next" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-sm shadow-lg transition shrink-0">
+          เปิดไพ่กลางจริง →
+        </button>
+      </div>
+
+      <!-- Mode C: Hand Ended -->
+      <div id="dock-ended" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2 py-1.5">
+        <div id="dock-ended-text" class="text-xs sm:text-sm font-semibold text-amber-300 text-center sm:text-left">
+          จบตาแล้ว!
+        </div>
+        <button id="btn-next-hand" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-sm shadow-lg transition shrink-0">
+          ▶ เริ่มตาถัดไป (หมุนปุ่ม D)
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: SETUP OVERLAY (Shows live table preview behind)
+       ========================================================= -->
+  <div id="modal-setup" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-4xl bg-[#0f161b]/95 border border-amber-500/45 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <!-- Header -->
+      <div class="px-4 py-3 sm:px-6 sm:py-4 bg-gradient-to-r from-[#0f291e] via-[#10181f] to-[#2a1711] border-b border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500">
+            ♠️ โป๊กเกอร์โต๊ะจริง — ชิพ & นาฬิกาจับเวลา
+          </h1>
+          <p class="text-xs text-slate-400">เล่นด้วยไพ่จริง ไม่มีการแจกไพ่ในจอ · คุมชิพ, กองกลาง, สับ Turn และจับเวลาอัตโนมัติ</p>
+        </div>
+        <button id="btn-resume-saved" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition shrink-0">
+          ▶ เล่นต่อจากที่ค้างไว้
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-3 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Row 1: Players Count & Blinds -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="bg-[#0a1014] border border-slate-700/70 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-amber-300">👥 ผู้เล่น (2–6 คน)</span>
+              <div id="setup-pc-btns" class="flex gap-1"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-slate-400 shrink-0">ชิพเริ่มต้นเท่ากัน:</label>
+              <input id="setup-default-stack" type="number" min="10" step="10" value="1000" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono text-sm font-semibold" />
+              <button id="btn-setup-apply-stack" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold shrink-0">ใช้ทุกคน</button>
+            </div>
+            <button id="btn-setup-shuffle" class="w-full py-2 rounded-xl bg-sky-900/50 hover:bg-sky-800/70 border border-sky-400/45 text-sky-200 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+              <span>🔀</span> สุ่มที่นั่ง / สับ Turn เริ่มต้น
+            </button>
+          </div>
+
+          <div class="bg-[#0a1014] border border-slate-700/70 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-amber-300">🎯 Blinds & Ante</span>
+              <select id="setup-currency" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300 font-semibold">
+                <option value="">ชิพ (ตัวเลข)</option>
+                <option value="฿">฿ (บาท)</option>
+                <option value="$">$ (ดอลลาร์)</option>
+              </select>
+            </div>
+            <div id="setup-blind-presets" class="flex flex-wrap gap-1"></div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] text-slate-400">Small Blind</label>
+                <input id="setup-sb" type="number" min="1" value="10" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Big Blind</label>
+                <input id="setup-bb" type="number" min="2" value="20" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-slate-400">Ante (คนละ)</label>
+                <input id="setup-ante" type="number" min="0" value="0" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sky-300 mono text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Player Names & Stacks -->
+        <div class="bg-[#0a1014] border border-slate-700/70 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-sm font-semibold text-amber-300">🪑 รายชื่อผู้เล่น (เรียงตามเข็มนาฬิการอบโต๊ะ)</div>
+          <div id="setup-players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Row 3: Timer & Real-Table Flow -->
+        <div class="bg-[#0a1014] border border-slate-700/70 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-amber-300">⏱ ตั้งค่านาฬิกาจับเวลา (Shot Clock)</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="setup-timer-enabled" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+              <span class="text-xs text-slate-200 font-medium">เปิดใช้งานจับเวลา</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">เวลาต่อตา (วินาที)</label>
+              <div class="flex gap-1 mb-1">
+                <button data-sec="15" class="sec-preset flex-1 py-1 rounded bg-slate-800 border border-slate-600 hover:border-amber-400">15</button>
+                <button data-sec="30" class="sec-preset flex-1 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300">30</button>
+                <button data-sec="45" class="sec-preset flex-1 py-1 rounded bg-slate-800 border border-slate-600 hover:border-amber-400">45</button>
+                <button data-sec="60" class="sec-preset flex-1 py-1 rounded bg-slate-800 border border-slate-600 hover:border-amber-400">60</button>
+              </div>
+              <input id="setup-timer-sec" type="number" min="5" max="300" value="30" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white mono font-semibold" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Time Bank ต่อคน</label>
+              <select id="setup-tb-count" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mb-1">
+                <option value="0">ปิด</option>
+                <option value="1">1 ครั้ง</option>
+                <option value="2" selected>2 ครั้ง</option>
+                <option value="3">3 ครั้ง</option>
+              </select>
+              <select id="setup-tb-sec" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">
+                <option value="15">+15 วินาที / ครั้ง</option>
+                <option value="30" selected>+30 วินาที / ครั้ง</option>
+                <option value="60">+60 วินาที / ครั้ง</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">เมื่อหมดเวลา (00:00)</label>
+              <select id="setup-timeout-action" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                <option value="warn">เตือนอย่างเดียว (หยุดรอที่ 00:00)</option>
+                <option value="checkfold" selected>Check/Fold อัตโนมัติ</option>
+                <option value="fold">Fold อัตโนมัติ</option>
+              </select>
+              <label class="flex items-center gap-1.5 mt-2 cursor-pointer text-[11px] text-slate-300">
+                <input id="setup-pause-shuffle" type="checkbox" checked class="accent-amber-400" />
+                รอสับไพ่จริงก่อนเริ่มจับเวลา
+              </label>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">เปลี่ยนระดับ Blind อัตโนมัติ</label>
+              <select id="setup-blind-timer-min" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                <option value="0" selected>ปิด (คงที่ตลอดเกม)</option>
+                <option value="5">ทุก 5 นาที (x2)</option>
+                <option value="10">ทุก 10 นาที (x2)</option>
+                <option value="15">ทุก 15 นาที (x2)</option>
+                <option value="20">ทุก 20 นาที (x2)</option>
+                <option value="30">ทุก 30 นาที (x2)</option>
+              </select>
+              <div class="text-[10px] text-slate-500 mt-1.5">เตือนเสียงก่อนหมดเวลา 5 วินาทีสุดท้าย</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Visual Themes & Chip Set -->
+        <div class="bg-[#0a1014] border border-slate-700/70 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-amber-300">🎨 สีสักหลาด & ชุดชิพ</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1">
+                <button data-felt="emerald" class="felt-pick px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0f5132] border-2 border-amber-400 text-white">เขียว</button>
+                <button data-felt="burgundy" class="felt-pick px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#5a1827] border border-slate-600 text-white">แดงไวน์</button>
+                <button data-felt="navy" class="felt-pick px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#13294b] border border-slate-600 text-white">น้ำเงิน</button>
+              </div>
+              <select id="setup-chip-theme" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                <option value="classic">Classic Clay</option>
+                <option value="gold">High-Roller Gold</option>
+                <option value="neon">Neon Tournament</option>
+              </select>
+              <button id="btn-autoscale-chips" class="px-2.5 py-1 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/50 text-[11px] text-emerald-200 font-semibold">
+                ปรับค่าชิพตาม BB
+              </button>
+            </div>
+          </div>
+          <div id="setup-chips-row" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Footer CTA -->
+      <div class="px-4 py-3 sm:px-6 bg-[#0a0f13] border-t border-slate-800 flex items-center justify-end gap-3">
+        <button id="btn-start-table" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-base sm:text-lg shadow-xl shadow-amber-500/20 transition active:scale-95">
+          🃏 เริ่มเกมที่โต๊ะจริง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: SHOWDOWN (Multi-Pot & Split Pot)
+       ========================================================= -->
+  <div id="modal-showdown" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg bg-[#0f161b] border border-amber-400/55 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#10291e] to-[#231610] border-b border-amber-500/30">
+        <h3 class="text-lg sm:text-xl font-bold text-amber-300">🏆 เปิดไพ่จริง (Showdown)</h3>
+        <p class="text-xs text-slate-300 mt-0.5">เลือกผู้ชนะของแต่ละกอง (ติ๊กหลายคนได้เพื่อแบ่งเงิน Split Pot)</p>
+      </div>
+      <div id="showdown-body" class="p-4 space-y-3 overflow-y-auto flex-1"></div>
+      <div class="p-4 border-t border-slate-800 bg-[#0a0f13]">
+        <button id="btn-confirm-showdown" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-bold text-base shadow-lg transition active:scale-95">
+          ยืนยันจ่ายเงินรางวัล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: SETTINGS & TABLE MANAGEMENT
+       ========================================================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl bg-[#0f161b] border border-amber-500/45 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#0a0f13]">
+        <h3 class="text-base sm:text-lg font-bold text-amber-300">⚙️ ตั้งค่า & จัดการโต๊ะ</h3>
+        <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex border-b border-slate-800 bg-[#080c0f] px-3 pt-2 gap-1 overflow-x-auto">
+        <button data-stab="players" class="stab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold bg-[#0f161b] text-amber-300 border-t border-x border-slate-700/80 shrink-0">ผู้เล่น & ชิพ</button>
+        <button data-stab="timer" class="stab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white shrink-0">เวลา & กฎ</button>
+        <button data-stab="shuffle" class="stab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white shrink-0">สับ Turn & โต๊ะ</button>
+        <button data-stab="reset" class="stab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-white shrink-0">เริ่มใหม่</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+        <!-- Tab: Players & Bankroll Audit -->
+        <div id="stab-players" class="space-y-3">
+          <div class="flex items-center justify-between bg-emerald-950/50 border border-emerald-500/35 rounded-xl px-3 py-2 text-xs">
+            <span class="text-emerald-200">ตรวจสอบยอดชิพรวมทั้งโต๊ะ (Stacks + Pot):</span>
+            <span id="audit-total-chips" class="mono font-bold text-amber-300">0</span>
+          </div>
+          <div id="menu-players-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Tab: Timer & Rules -->
+        <div id="stab-timer" class="hidden space-y-3 text-xs">
+          <div class="bg-[#0a1014] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <label class="flex items-center justify-between">
+              <span class="text-slate-200 font-semibold">เปิดใช้งาน Shot Clock</span>
+              <input id="m-timer-on" type="checkbox" class="w-4 h-4 accent-amber-400" />
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-slate-400 block mb-1">เวลาต่อตา (วินาที)</label>
+                <input id="m-timer-sec" type="number" min="5" max="300" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono font-semibold" />
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-1">เมื่อหมดเวลา</label>
+                <select id="m-timeout-act" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white">
+                  <option value="warn">เตือนอย่างเดียว</option>
+                  <option value="checkfold">Check/Fold อัตโนมัติ</option>
+                  <option value="fold">Fold อัตโนมัติ</option>
+                </select>
+              </div>
+            </div>
+            <label class="flex items-center justify-between">
+              <span class="text-slate-300">รอสับไพ่จริงก่อนเริ่มจับเวลา</span>
+              <input id="m-pause-shuffle" type="checkbox" class="w-4 h-4 accent-amber-400" />
+            </label>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+              <div>
+                <label class="text-slate-400 block mb-1">SB (ตาหน้า)</label>
+                <input id="m-sb" type="number" min="1" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono font-semibold" />
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-1">BB (ตาหน้า)</label>
+                <input id="m-bb" type="number" min="2" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white mono font-semibold" />
+              </div>
+              <div>
+                <label class="text-slate-400 block mb-1">Ante</label>
+                <input id="m-ante" type="number" min="0" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sky-300 mono font-semibold" />
+              </div>
+            </div>
+            <button id="btn-save-timer-rules" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+              บันทึกการตั้งค่า
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: Shuffle Turn & Table Theme -->
+        <div id="stab-shuffle" class="hidden space-y-3 text-xs">
+          <div class="bg-[#0a1014] border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-sm font-semibold text-amber-300">🔀 สับ Turn & จัดการตำแหน่งปุ่ม Dealer</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btn-shuffle-seats-live" class="py-2.5 rounded-xl bg-sky-900/60 hover:bg-sky-800 border border-sky-400/50 text-sky-200 font-semibold transition">
+                สับที่นั่งสุ่มใหม่ (Shuffle Seats)
+              </button>
+              <button id="btn-rand-dealer-live" class="py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-semibold transition">
+                สุ่มปุ่ม Dealer (D) ใหม่
+              </button>
+            </div>
+            <div class="pt-2 border-t border-slate-800">
+              <label class="text-slate-400 block mb-1.5">ย้ายปุ่ม Dealer (D) ด้วยตัวเอง:</label>
+              <div id="manual-dealer-btns" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-[#0a1014] border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-sm font-semibold text-amber-300">🎨 สีสักหลาด & ชุดชิพ</div>
+            <div class="flex flex-wrap gap-2">
+              <button data-lfelt="emerald" class="lfelt-btn px-3 py-1.5 rounded-lg bg-[#0f5132] border border-slate-500 text-white font-semibold">เขียวคลาสสิก</button>
+              <button data-lfelt="burgundy" class="lfelt-btn px-3 py-1.5 rounded-lg bg-[#5a1827] border border-slate-500 text-white font-semibold">แดงไวน์</button>
+              <button data-lfelt="navy" class="lfelt-btn px-3 py-1.5 rounded-lg bg-[#13294b] border border-slate-500 text-white font-semibold">น้ำเงินกรม</button>
+            </div>
+            <select id="m-chip-theme" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <option value="classic">Classic Clay</option>
+              <option value="gold">High-Roller Gold</option>
+              <option value="neon">Neon Tournament</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tab: Reset -->
+        <div id="stab-reset" class="hidden space-y-3">
+          <div class="bg-[#0a1014] border border-slate-800 rounded-2xl p-4 space-y-3">
+            <button id="btn-void-hand" class="w-full py-2.5 rounded-xl bg-amber-900/50 hover:bg-amber-800/70 border border-amber-500/40 text-amber-200 text-sm font-semibold transition">
+              คืนชิพกองกลาง & ยกเลิกตานี้
+            </button>
+            <button id="btn-full-reset" class="w-full py-2.5 rounded-xl bg-rose-900/60 hover:bg-rose-800 border border-rose-500/50 text-rose-200 text-sm font-semibold transition">
+              ล้างเกมทั้งหมด & กลับหน้าตั้งค่า
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: ACTION LOG DRAWER
+       ========================================================= -->
+  <div id="modal-log" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-end p-0 sm:p-4">
+    <div class="w-full sm:max-w-md h-full sm:h-[86vh] bg-[#0f161b] border-l sm:border border-amber-500/40 sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-[#0a0f13]">
+        <h3 class="text-base font-bold text-amber-300">📜 ประวัติการเล่น (Action Log)</h3>
+        <button id="btn-close-log" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+      <div id="log-list" class="p-3 overflow-y-auto flex-1 space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ---------------------------------------------------------
+    // 1. CONSTANTS, THEMES & LAYOUTS
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'real_table_poker_v2';
+
+    const FELT_THEMES = {
+      emerald: { core: '#166a42', mid: '#0f5132', edge: '#0a3622', line: 'rgba(245,224,150,0.4)' },
+      burgundy: { core: '#732134', mid: '#5a1827', edge: '#380e18', line: 'rgba(245,224,150,0.38)' },
+      navy: { core: '#1c3b6b', mid: '#13294b', edge: '#0b192e', line: 'rgba(220,235,255,0.38)' },
+    };
+
+    const CHIP_THEMES = {
+      classic: [
+        { name: 'ขาว', bg: '#f1f5f9', ring: '#cbd5e1', text: '#0f172a', edge: '#64748b' },
+        { name: 'แดง', bg: '#dc2626', ring: '#fca5a5', text: '#ffffff', edge: '#fee2e2' },
+        { name: 'น้ำเงิน', bg: '#2563eb', ring: '#93c5fd', text: '#ffffff', edge: '#dbeafe' },
+        { name: 'เขียว', bg: '#16a34a', ring: '#86efac', text: '#ffffff', edge: '#dcfce7' },
+        { name: 'ดำ', bg: '#1e293b', ring: '#64748b', text: '#f8fafc', edge: '#cbd5e1' },
+        { name: 'ทอง/ม่วง', bg: '#7e22ce', ring: '#facc15', text: '#fef08a', edge: '#fde047' },
+      ],
+      gold: [
+        { name: 'งาช้าง', bg: '#fefce8', ring: '#eab308', text: '#422006', edge: '#ca8a04' },
+        { name: 'แดงเข้ม', bg: '#991b1b', ring: '#fbbf24', text: '#fef3c7', edge: '#f59e0b' },
+        { name: 'กรมท่า', bg: '#334155', ring: '#f59e0b', text: '#fef08a', edge: '#d97706' },
+        { name: 'มรกต', bg: '#065f46', ring: '#fcd34d', text: '#fef3c7', edge: '#f59e0b' },
+        { name: 'ออบซิเดียน', bg: '#0f172a', ring: '#d4af37', text: '#fde047', edge: '#b45309' },
+        { name: 'ทองแท้', bg: '#b45309', ring: '#fef08a', text: '#ffffff', edge: '#fde047' },
+      ],
+      neon: [
+        { name: 'เงิน', bg: '#e2e8f0', ring: '#38bdf8', text: '#0f172a', edge: '#0ea5e9' },
+        { name: 'คอรัล', bg: '#f43f5e', ring: '#fda4af', text: '#ffffff', edge: '#ffe4e6' },
+        { name: 'ไซแอน', bg: '#06b6d4', ring: '#a5f3fc', text: '#083344', edge: '#cffafe' },
+        { name: 'มิ้นต์', bg: '#10b981', ring: '#a7f3d0', text: '#022c22', edge: '#d1fae5' },
+        { name: 'ไวโอเล็ต', bg: '#8b5cf6', ring: '#ddd6fe', text: '#ffffff', edge: '#ede9fe' },
+        { name: 'โซลาร์', bg: '#f59e0b', ring: '#fef08a', text: '#451a03', edge: '#fef3c7' },
+      ],
+    };
+
+    const BLIND_PRESETS = [
+      { sb: 1, bb: 2 },
+      { sb: 5, bb: 10 },
+      { sb: 10, bb: 20 },
+      { sb: 25, bb: 50 },
+      { sb: 50, bb: 100 },
+      { sb: 100, bb: 200 },
+    ];
+
+    const SEAT_LAYOUTS = {
+      2: [ { x: 50, y: 89 }, { x: 50, y: 11 } ],
+      3: [ { x: 50, y: 89 }, { x: 16, y: 24 }, { x: 84, y: 24 } ],
+      4: [ { x: 50, y: 89 }, { x: 10, y: 50 }, { x: 50, y: 11 }, { x: 90, y: 50 } ],
+      5: [ { x: 50, y: 89 }, { x: 11, y: 66 }, { x: 20, y: 15 }, { x: 80, y: 15 }, { x: 89, y: 66 } ],
+      6: [ { x: 50, y: 89 }, { x: 10, y: 67 }, { x: 11, y: 25 }, { x: 50, y: 11 }, { x: 89, y: 25 }, { x: 90, y: 67 } ],
+    };
+
+    const STAGES = [
+      { key: 'Pre-Flop', slots: 0, guide: 'แจกไพ่จริงคนละ 2 ใบ' },
+      { key: 'Flop', slots: 3, guide: 'เปิดไพ่กลางจริง 3 ใบ' },
+      { key: 'Turn', slots: 4, guide: 'เปิดไพ่กลางจริงใบที่ 4' },
+      { key: 'River', slots: 5, guide: 'เปิดไพ่กลางจริงใบที่ 5' },
+      { key: 'Showdown', slots: 5, guide: 'เปิดไพ่จริง! เลือกผู้ชนะเพื่อจ่ายเงิน' },
+    ];
+
+    // ---------------------------------------------------------
+    // 2. WEB AUDIO API SYNTHESIZER (Zero External Files)
+    // ---------------------------------------------------------
+    class CasinoAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+      chip() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1600 + Math.random() * 450, t);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.05);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.06);
+      }
+      feltTap() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, t);
+        osc.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.11);
+      }
+      shuffle() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        for (let i = 0; i < 8; i++) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(400 + Math.random() * 600, t + i * 0.032);
+          g.gain.setValueAtTime(0.04, t + i * 0.032);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.032 + 0.025);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t + i * 0.032); osc.stop(t + i * 0.032 + 0.03);
+        }
+      }
+      tick() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, t);
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.045);
+      }
+      timeout() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        [0, 0.16].forEach(off => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, t + off);
+          g.gain.setValueAtTime(0.14, t + off);
+          g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.13);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t + off); osc.stop(t + off + 0.14);
+        });
+      }
+      win() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t + i * 0.08);
+          g.gain.setValueAtTime(0.15, t + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.35);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t + i * 0.08); osc.stop(t + i * 0.08 + 0.36);
+        });
+      }
+    }
+    const audio = new CasinoAudio();
+
+    // ---------------------------------------------------------
+    // 3. STATE
+    // ---------------------------------------------------------
+    let setup = {
+      playerCount: 4,
+      defaultStack: 1000,
+      sb: 10,
+      bb: 20,
+      ante: 0,
+      currency: '',
+      felt: 'emerald',
+      chipTheme: 'classic',
+      chipValues: [5, 25, 100, 500, 1000, 5000],
+      timerEnabled: true,
+      timerSec: 30,
+      tbCount: 2,
+      tbSec: 30,
+      timeoutAction: 'checkfold',
+      pauseOnShuffle: true,
+      blindTimerMin: 0,
+      players: [
+        { name: 'ผู้เล่น 1', stack: 1000 },
+        { name: 'ผู้เล่น 2', stack: 1000 },
+        { name: 'ผู้เล่น 3', stack: 1000 },
+        { name: 'ผู้เล่น 4', stack: 1000 },
+        { name: 'ผู้เล่น 5', stack: 1000 },
+        { name: 'ผู้เล่น 6', stack: 1000 },
+      ],
+    };
+
+    let game = null;
+    let undoStack = [];
+    let targetBet = 0; // planned raise/bet total for current street
+    let shotClockRem = 30;
+    let shotClockPaused = false;
+    let shotClockInterval = null;
+    let blindInterval = null;
+
+    // ---------------------------------------------------------
+    // 4. UTILITIES
+    // ---------------------------------------------------------
+    const fmt = (n) => Number(n || 0).toLocaleString('th-TH');
+    const money = (n) => {
+      const c = game ? game.currency : setup.currency;
+      return c ? `${c}${fmt(n)}` : fmt(n);
+    };
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = {
+        info: 'bg-slate-900/95 border-amber-400/50 text-amber-200',
+        ok: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-200',
+        err: 'bg-rose-950/95 border-rose-400/60 text-rose-200',
+      };
+      el.className = `px-4 py-2 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function applyFeltTheme(name) {
+      const t = FELT_THEMES[name] || FELT_THEMES.emerald;
+      document.documentElement.style.setProperty('--felt-core', t.core);
+      document.documentElement.style.setProperty('--felt-mid', t.mid);
+      document.documentElement.style.setProperty('--felt-edge', t.edge);
+      document.documentElement.style.setProperty('--felt-line', t.line);
+    }
+
+    function getChipDefs(themeName, values) {
+      const palette = CHIP_THEMES[themeName] || CHIP_THEMES.classic;
+      return palette.map((c, i) => ({ ...c, value: values[i] || (i + 1) * 5 }));
+    }
+
+    function breakChips(amount, chipDefs) {
+      let rem = Math.max(0, Math.floor(amount));
+      const sorted = [...chipDefs].filter(c => c.value > 0).sort((a, b) => b.value - a.value);
+      const out = [];
+      for (const c of sorted) {
+        const cnt = Math.floor(rem / c.value);
+        if (cnt > 0) {
+          out.push({ ...c, count: cnt });
+          rem -= cnt * c.value;
+        }
+      }
+      return out;
+    }
+
+    function shortVal(v) {
+      if (v >= 1000000) return (v / 1000000) + 'M';
+      if (v >= 1000 && v % 1000 === 0) return (v / 1000) + 'K';
+      return String(v);
+    }
+
+    function chipHTML(c, size = 'md') {
+      const sz = {
+        xs: 'w-5 h-5 text-[7px]',
+        sm: 'w-8 h-8 text-[9px]',
+        md: 'w-10 h-10 text-[10px]',
+      }[size] || 'w-10 h-10 text-[10px]';
+      return `<div class="poker-chip ${sz}" style="background:${c.bg};color:${c.text};border:2px solid ${c.edge};">
+        <div class="poker-chip-inner" style="background:${c.bg};border-color:${c.ring};"><span>${shortVal(c.value)}</span></div>
+      </div>`;
+    }
+
+    function autoScaleChipValues(bb) {
+      const base = Math.max(1, Math.floor(bb / 2));
+      const nice = [1, 2, 5, 10, 25, 50, 100, 200, 500, 1000, 5000];
+      const v0 = nice.find(x => x >= base) || base;
+      const mult = [1, 5, 20, 100, 200, 1000];
+      return mult.map(m => v0 * m);
+    }
+
+    function saveState() {
+      if (!game) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ game, muted: audio.muted }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function pushUndo() {
+      if (!game) return;
+      undoStack.push(JSON.stringify(game));
+      if (undoStack.length > 30) undoStack.shift();
+      document.getElementById('btn-undo').disabled = false;
+    }
+
+    function logMsg(text) {
+      if (!game) return;
+      const time = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      game.logs.unshift(`[H#${game.handNumber}] ${time} — ${text}`);
+      if (game.logs.length > 100) game.logs.pop();
+    }
+
+    // ---------------------------------------------------------
+    // 5. TIMERS (Shot Clock + Blind Level Timer)
+    // ---------------------------------------------------------
+    function stopShotClock() {
+      if (shotClockInterval) {
+        clearInterval(shotClockInterval);
+        shotClockInterval = null;
+      }
+    }
+
+    function resetShotClock(startNow = true) {
+      stopShotClock();
+      if (!game) return;
+      shotClockRem = game.timerSec;
+      shotClockPaused = !startNow || !game.timerEnabled || game.dealPauseActive;
+      renderShotClock();
+      if (game.timerEnabled && startNow && !game.dealPauseActive && game.phase === 'playing') {
+        startShotClockLoop();
+      }
+    }
+
+    function startShotClockLoop() {
+      stopShotClock();
+      shotClockPaused = false;
+      shotClockInterval = setInterval(() => {
+        if (!game || game.phase !== 'playing' || game.dealPauseActive || shotClockPaused || !game.timerEnabled) {
+          stopShotClock();
+          return;
+        }
+        shotClockRem = Math.max(0, shotClockRem - 1);
+        renderShotClock();
+        if (shotClockRem > 0 && shotClockRem <= 5) audio.tick();
+        if (shotClockRem === 0) {
+          stopShotClock();
+          audio.timeout();
+          handleTimeout();
+        }
+      }, 1000);
+      renderShotClock();
+    }
+
+    function handleTimeout() {
+      if (!game || game.phase !== 'playing') return;
+      const p = game.players[game.turnIdx];
+      if (!p) return;
+      if (game.timeoutAction === 'warn') {
+        toast(`หมดเวลาสำหรับ ${p.name}!`, 'err');
+      } else if (game.timeoutAction === 'checkfold') {
+        const toCall = Math.max(0, game.currentBet - p.bet);
+        toast(`หมดเวลา! ${p.name} ${toCall === 0 ? 'ผ่าน (Check)' : 'หมอบ (Fold)'} อัตโนมัติ`, 'err');
+        act(toCall === 0 ? 'check' : 'fold');
+      } else {
+        toast(`หมดเวลา! ${p.name} หมอบ (Fold) อัตโนมัติ`, 'err');
+        act('fold');
+      }
+    }
+
+    function renderShotClock() {
+      const wrap = document.getElementById('shot-clock-wrap');
+      if (!game || !game.timerEnabled) {
+        wrap.classList.add('opacity-40');
+      } else {
+        wrap.classList.remove('opacity-40');
+      }
+      const m = String(Math.floor(shotClockRem / 60)).padStart(2, '0');
+      const s = String(shotClockRem % 60).padStart(2, '0');
+      const disp = document.getElementById('shot-clock-display');
+      const bar = document.getElementById('shot-clock-bar');
+      disp.textContent = `${m}:${s}`;
+
+      const total = Math.max(1, game ? game.timerSec : 30);
+      const pct = Math.max(0, Math.min(100, (shotClockRem / total) * 100));
+      bar.style.width = `${pct}%`;
+
+      disp.classList.remove('text-emerald-400', 'text-amber-300', 'text-rose-400', 'timer-danger');
+      bar.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-500');
+      if (pct <= 25 || shotClockRem <= 5) {
+        disp.classList.add('text-rose-400', 'timer-danger');
+        bar.classList.add('bg-rose-500');
+      } else if (pct <= 55) {
+        disp.classList.add('text-amber-300');
+        bar.classList.add('bg-amber-400');
+      } else {
+        disp.classList.add('text-emerald-400');
+        bar.classList.add('bg-emerald-400');
+      }
+
+      document.getElementById('btn-timer-toggle').textContent = shotClockPaused ? '▶ เริ่ม' : '⏸ พัก';
+
+      // Active player Time Bank button
+      const tbBtn = document.getElementById('btn-use-tb');
+      if (game && game.tbCount > 0 && game.phase === 'playing' && game.turnIdx >= 0) {
+        const ap = game.players[game.turnIdx];
+        tbBtn.classList.remove('hidden');
+        document.getElementById('tb-add-sec').textContent = game.tbSec;
+        document.getElementById('tb-rem-count').textContent = ap.tbLeft;
+        tbBtn.disabled = ap.tbLeft <= 0;
+        tbBtn.classList.toggle('opacity-40', ap.tbLeft <= 0);
+      } else {
+        tbBtn.classList.add('hidden');
+      }
+    }
+
+    function startBlindTimerLoop() {
+      if (blindInterval) clearInterval(blindInterval);
+      if (!game || game.blindTimerMin <= 0) {
+        document.getElementById('hdr-blind-timer-pill').classList.add('hidden');
+        return;
+      }
+      document.getElementById('hdr-blind-timer-pill').classList.remove('hidden');
+      blindInterval = setInterval(() => {
+        if (!game || game.blindTimerMin <= 0) return;
+        game.blindTimerRemSec -= 1;
+        if (game.blindTimerRemSec <= 0) {
+          game.blindLevel += 1;
+          game.nextSb = game.nextSb * 2;
+          game.nextBb = game.nextBb * 2;
+          game.blindTimerRemSec = game.blindTimerMin * 60;
+          audio.win();
+          toast(`⏰ ขึ้นระดับ Blind Lv.${game.blindLevel}! ตาหน้า: ${money(game.nextSb)}/${money(game.nextBb)}`, 'ok');
+          logMsg(`ขึ้นระดับ Blind Lv.${game.blindLevel} → ${money(game.nextSb)}/${money(game.nextBb)}`);
+          saveState();
+        }
+        const mm = String(Math.floor(game.blindTimerRemSec / 60)).padStart(2, '0');
+        const ss = String(game.blindTimerRemSec % 60).padStart(2, '0');
+        document.getElementById('hdr-blind-lv').textContent = game.blindLevel;
+        document.getElementById('hdr-blind-cd').textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    // ---------------------------------------------------------
+    // 6. SETUP RENDERING & EVENTS
+    // ---------------------------------------------------------
+    function renderSetup() {
+      const saved = loadState();
+      document.getElementById('btn-resume-saved').classList.toggle('hidden', !(saved && saved.game));
+
+      // Player count buttons
+      const pcBox = document.getElementById('setup-pc-btns');
+      pcBox.innerHTML = [2, 3, 4, 5, 6].map(n => `
+        <button data-n="${n}" class="spc-btn w-8 h-8 rounded-lg font-bold text-xs border transition ${
+          setup.playerCount === n ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-800 text-slate-300 border-slate-600 hover:border-amber-400'
+        }">${n}</button>
+      `).join('');
+      pcBox.querySelectorAll('.spc-btn').forEach(b => b.addEventListener('click', () => {
+        setup.playerCount = Number(b.dataset.n);
+        audio.chip();
+        renderSetup();
+      }));
+
+      // Blind Presets
+      const bpBox = document.getElementById('setup-blind-presets');
+      bpBox.innerHTML = BLIND_PRESETS.map(p => {
+        const on = setup.sb === p.sb && setup.bb === p.bb;
+        return `<button data-sb="${p.sb}" data-bb="${p.bb}" class="sbp-btn px-2 py-0.5 rounded-md text-[11px] mono font-semibold border ${
+          on ? 'bg-amber-500/25 border-amber-400 text-amber-300' : 'bg-slate-800 border-slate-600 text-slate-300 hover:border-amber-400'
+        }">${p.sb}/${p.bb}</button>`;
+      }).join('');
+      bpBox.querySelectorAll('.sbp-btn').forEach(b => b.addEventListener('click', () => {
+        setup.sb = Number(b.dataset.sb);
+        setup.bb = Number(b.dataset.bb);
+        document.getElementById('setup-sb').value = setup.sb;
+        document.getElementById('setup-bb').value = setup.bb;
+        audio.chip();
+        renderSetup();
+      }));
+
+      // Players Grid
+      const pg = document.getElementById('setup-players-grid');
+      pg.innerHTML = setup.players.slice(0, setup.playerCount).map((p, i) => `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+          <input type="text" data-i="${i}" value="${p.name}" class="sp-name flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          <input type="number" min="10" step="10" data-i="${i}" value="${p.stack}" class="sp-stack w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 mono font-semibold" />
+        </div>
+      `).join('');
+      pg.querySelectorAll('.sp-name').forEach(inp => inp.addEventListener('input', e => {
+        setup.players[Number(e.target.dataset.i)].name = e.target.value;
+      }));
+      pg.querySelectorAll('.sp-stack').forEach(inp => inp.addEventListener('input', e => {
+        setup.players[Number(e.target.dataset.i)].stack = Math.max(0, Number(e.target.value) || 0);
+      }));
+
+      // Chip Row
+      const defs = getChipDefs(setup.chipTheme, setup.chipValues);
+      const cr = document.getElementById('setup-chips-row');
+      cr.innerHTML = defs.map((c, idx) => `
+        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-2 flex flex-col items-center gap-1.5">
+          ${chipHTML(c, 'md')}
+          <input type="number" min="1" data-ci="${idx}" value="${c.value}" class="sc-val w-full text-center px-1 py-0.5 rounded bg-slate-950 border border-slate-700 text-[11px] mono text-white font-bold" />
+        </div>
+      `).join('');
+      cr.querySelectorAll('.sc-val').forEach(inp => inp.addEventListener('change', e => {
+        setup.chipValues[Number(e.target.dataset.ci)] = Math.max(1, Math.floor(Number(e.target.value) || 1));
+        renderSetup();
+      }));
+
+      applyFeltTheme(setup.felt);
+      document.querySelectorAll('.felt-pick').forEach(b => {
+        const active = b.dataset.felt === setup.felt;
+        b.classList.toggle('border-amber-400', active);
+        b.classList.toggle('border-2', active);
+        b.classList.toggle('border-slate-600', !active);
+      });
+    }
+
+    function bindSetup() {
+      document.getElementById('setup-sb').addEventListener('change', e => {
+        setup.sb = Math.max(1, Number(e.target.value) || 1);
+        if (setup.bb <= setup.sb) setup.bb = setup.sb * 2;
+        renderSetup();
+      });
+      document.getElementById('setup-bb').addEventListener('change', e => {
+        setup.bb = Math.max(setup.sb + 1, Number(e.target.value) || 2);
+        renderSetup();
+      });
+      document.getElementById('setup-ante').addEventListener('change', e => {
+        setup.ante = Math.max(0, Number(e.target.value) || 0);
+      });
+      document.getElementById('setup-currency').addEventListener('change', e => {
+        setup.currency = e.target.value;
+      });
+      document.getElementById('btn-setup-apply-stack').addEventListener('click', () => {
+        const v = Math.max(10, Number(document.getElementById('setup-default-stack').value) || 1000);
+        setup.defaultStack = v;
+        setup.players.forEach(p => p.stack = v);
+        audio.chip();
+        renderSetup();
+      });
+      document.getElementById('btn-setup-shuffle').addEventListener('click', () => {
+        const slice = setup.players.slice(0, setup.playerCount);
+        for (let i = slice.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [slice[i], slice[j]] = [slice[j], slice[i]];
+        }
+        for (let i = 0; i < slice.length; i++) setup.players[i] = slice[i];
+        audio.shuffle();
+        renderSetup();
+        toast('สุ่มสลับที่นั่งผู้เล่นเรียบร้อย!', 'ok');
+      });
+
+      document.querySelectorAll('.sec-preset').forEach(b => b.addEventListener('click', () => {
+        setup.timerSec = Number(b.dataset.sec);
+        document.getElementById('setup-timer-sec').value = setup.timerSec;
+        document.querySelectorAll('.sec-preset').forEach(x => {
+          x.className = 'sec-preset flex-1 py-1 rounded bg-slate-800 border border-slate-600 hover:border-amber-400';
+        });
+        b.className = 'sec-preset flex-1 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300';
+      }));
+
+      document.querySelectorAll('.felt-pick').forEach(b => b.addEventListener('click', () => {
+        setup.felt = b.dataset.felt;
+        renderSetup();
+      }));
+
+      document.getElementById('setup-chip-theme').addEventListener('change', e => {
+        setup.chipTheme = e.target.value;
+        renderSetup();
+      });
+
+      document.getElementById('btn-autoscale-chips').addEventListener('click', () => {
+        setup.chipValues = autoScaleChipValues(setup.bb);
+        audio.chip();
+        renderSetup();
+        toast('ปรับมูลค่าชิพให้เหมาะกับ BB แล้ว', 'ok');
+      });
+
+      document.getElementById('btn-start-table').addEventListener('click', startNewGame);
+
+      document.getElementById('btn-resume-saved').addEventListener('click', () => {
+        const saved = loadState();
+        if (saved && saved.game) {
+          game = saved.game;
+          audio.muted = !!saved.muted;
+          applyFeltTheme(game.felt);
+          document.getElementById('modal-setup').classList.add('hidden');
+          startBlindTimerLoop();
+          renderTable();
+          if (game.phase === 'playing' && !game.dealPauseActive && game.timerEnabled) {
+            resetShotClock(true);
+          } else {
+            resetShotClock(false);
+          }
+          toast('โหลดเกมที่ค้างไว้เรียบร้อย', 'ok');
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 7. TEXAS HOLD'EM ENGINE & TURN ROTATION
+    // ---------------------------------------------------------
+    function startNewGame() {
+      setup.timerEnabled = document.getElementById('setup-timer-enabled').checked;
+      setup.timerSec = Math.max(5, Math.min(300, Number(document.getElementById('setup-timer-sec').value) || 30));
+      setup.tbCount = Number(document.getElementById('setup-tb-count').value) || 0;
+      setup.tbSec = Number(document.getElementById('setup-tb-sec').value) || 30;
+      setup.timeoutAction = document.getElementById('setup-timeout-action').value;
+      setup.pauseOnShuffle = document.getElementById('setup-pause-shuffle').checked;
+      setup.blindTimerMin = Number(document.getElementById('setup-blind-timer-min').value) || 0;
+
+      const players = setup.players.slice(0, setup.playerCount).map((p, i) => ({
+        id: i,
+        name: (p.name || `ผู้เล่น ${i + 1}`).trim(),
+        stack: Math.max(1, Math.floor(p.stack || setup.defaultStack)),
+        bet: 0,
+        totalContributed: 0,
+        folded: false,
+        allIn: false,
+        acted: false,
+        status: '',
+        tbLeft: setup.tbCount,
+      }));
+
+      game = {
+        handNumber: 0,
+        sb: setup.sb, bb: setup.bb, ante: setup.ante,
+        nextSb: setup.sb, nextBb: setup.bb, nextAnte: setup.ante,
+        currency: setup.currency,
+        felt: setup.felt,
+        chipTheme: setup.chipTheme,
+        chipValues: [...setup.chipValues],
+        timerEnabled: setup.timerEnabled,
+        timerSec: setup.timerSec,
+        tbCount: setup.tbCount,
+        tbSec: setup.tbSec,
+        timeoutAction: setup.timeoutAction,
+        pauseOnShuffle: setup.pauseOnShuffle,
+        blindTimerMin: setup.blindTimerMin,
+        blindLevel: 1,
+        blindTimerRemSec: setup.blindTimerMin * 60,
+        players,
+        dealerIdx: players.length - 1,
+        sbIdx: 0,
+        bbIdx: 1,
+        stageIdx: 0,
+        currentBet: 0,
+        lastFullRaise: setup.bb,
+        turnIdx: -1,
+        phase: 'playing', // 'playing' | 'runout' | 'showdown' | 'ended'
+        dealPauseActive: false,
+        lastResult: '',
+        logs: [],
+      };
+
+      undoStack = [];
+      applyFeltTheme(game.felt);
+      document.getElementById('modal-setup').classList.add('hidden');
+      startBlindTimerLoop();
+      startNewHand(false);
+    }
+
+    function nextFundedIdx(from) {
+      const n = game.players.length;
+      for (let i = 1; i <= n; i++) {
+        const idx = (from + i) % n;
+        if (game.players[idx].stack > 0) return idx;
+      }
+      return -1;
+    }
+
+    function nextCanActIdx(from) {
+      const n = game.players.length;
+      for (let i = 1; i <= n; i++) {
+        const idx = (from + i) % n;
+        const p = game.players[idx];
+        if (!p.folded && !p.allIn && p.stack > 0) return idx;
+      }
+      return -1;
+    }
+
+    function startNewHand(advanceDealer = true) {
+      stopShotClock();
+      game.sb = game.nextSb;
+      game.bb = game.nextBb;
+      game.ante = game.nextAnte;
+
+      const funded = game.players.filter(p => p.stack > 0);
+      if (funded.length < 2) {
+        game.phase = 'ended';
+        game.dealPauseActive = false;
+        game.lastResult = 'ผู้เล่นที่มีชิพเหลือน้อยกว่า 2 คน กรุณาเติมชิพ (Rebuy) ในเมนูจัดการโต๊ะ';
+        renderTable();
+        return;
+      }
+
+      game.handNumber += 1;
+      game.stageIdx = 0;
+      game.currentBet = 0;
+      game.lastFullRaise = game.bb;
+      game.phase = 'playing';
+      game.lastResult = '';
+
+      game.players.forEach(p => {
+        p.bet = 0;
+        p.totalContributed = 0;
+        p.folded = p.stack <= 0;
+        p.allIn = false;
+        p.acted = false;
+        p.status = p.stack <= 0 ? 'OUT' : '';
+      });
+
+      if (advanceDealer) {
+        const d = nextFundedIdx(game.dealerIdx);
+        game.dealerIdx = d !== -1 ? d : 0;
+      } else {
+        const d = game.players.findIndex(p => p.stack > 0);
+        game.dealerIdx = d !== -1 ? d : 0;
+      }
+
+      if (funded.length === 2) {
+        game.sbIdx = game.dealerIdx;
+        game.bbIdx = nextFundedIdx(game.sbIdx);
+      } else {
+        game.sbIdx = nextFundedIdx(game.dealerIdx);
+        game.bbIdx = nextFundedIdx(game.sbIdx);
+      }
+
+      // Post optional Ante
+      if (game.ante > 0) {
+        game.players.forEach(p => {
+          if (p.stack > 0) {
+            const a = Math.min(p.stack, game.ante);
+            p.stack -= a;
+            p.totalContributed += a;
+            if (p.stack === 0) p.allIn = true;
+          }
+        });
+      }
+
+      // Post SB & BB
+      postBlind(game.sbIdx, game.sb, 'SMALL BLIND');
+      postBlind(game.bbIdx, game.bb, 'BIG BLIND');
+      game.currentBet = Math.max(game.players[game.sbIdx].bet, game.players[game.bbIdx].bet, game.bb);
+      game.lastFullRaise = game.bb;
+
+      // Turn order pre-flop
+      if (funded.length === 2) {
+        game.turnIdx = !game.players[game.sbIdx].allIn ? game.sbIdx : game.bbIdx;
+      } else {
+        game.turnIdx = nextCanActIdx(game.bbIdx);
+      }
+
+      game.dealPauseActive = game.pauseOnShuffle;
+      audio.shuffle();
+      logMsg(`เริ่มตา #${game.handNumber} — D: ${game.players[game.dealerIdx].name} | Blinds ${money(game.sb)}/${money(game.bb)}${game.ante ? ` +Ante ${money(game.ante)}` : ''}`);
+
+      resetTargetBet();
+      if (isRoundDone()) {
+        advanceStage();
+      } else {
+        saveState();
+        renderTable();
+        resetShotClock(!game.dealPauseActive);
+      }
+    }
+
+    function postBlind(idx, amt, label) {
+      const p = game.players[idx];
+      if (!p) return;
+      const take = Math.min(p.stack, amt);
+      p.stack -= take;
+      p.bet += take;
+      p.totalContributed += take;
+      p.status = label;
+      if (p.stack === 0) p.allIn = true;
+    }
+
+    function getTotalPot() {
+      return game.players.reduce((s, p) => s + p.totalContributed, 0);
+    }
+
+    function calcPots() {
+      const contrib = game.players.filter(p => p.totalContributed > 0);
+      if (!contrib.length) return [];
+      const levels = [...new Set(contrib.map(p => p.totalContributed))].sort((a, b) => a - b);
+      const raw = [];
+      let prev = 0;
+      for (const lv of levels) {
+        const diff = lv - prev;
+        if (diff <= 0) continue;
+        let amt = 0;
+        const elig = [];
+        for (const p of game.players) {
+          if (p.totalContributed > prev) {
+            amt += Math.min(diff, p.totalContributed - prev);
+            if (!p.folded && p.totalContributed >= lv) elig.push(p.id);
+          }
+        }
+        if (amt > 0) raw.push({ amount: amt, eligible: elig });
+        prev = lv;
+      }
+      const merged = [];
+      for (const pot of raw) {
+        const key = [...pot.eligible].sort().join(',');
+        const last = merged[merged.length - 1];
+        if (last && [...last.eligible].sort().join(',') === key) {
+          last.amount += pot.amount;
+        } else {
+          merged.push({ ...pot, eligible: [...pot.eligible] });
+        }
+      }
+      return merged.map((p, i) => ({
+        ...p,
+        label: i === 0 ? 'Main Pot' : `Side Pot ${i}`,
+      }));
+    }
+
+    function isRoundDone() {
+      const alive = game.players.filter(p => !p.folded);
+      if (alive.length <= 1) return true;
+      const canAct = alive.filter(p => !p.allIn);
+      if (canAct.length === 0) return true;
+      return canAct.every(p => p.acted && p.bet === game.currentBet);
+    }
+
+    function getRaiseBounds() {
+      if (!game || game.phase !== 'playing' || game.turnIdx < 0) return { min: 0, max: 0, toCall: 0 };
+      const p = game.players[game.turnIdx];
+      const max = p.bet + p.stack;
+      const toCall = Math.max(0, game.currentBet - p.bet);
+      const min = Math.min(max, game.currentBet + game.lastFullRaise);
+      return { min, max, toCall };
+    }
+
+    function resetTargetBet() {
+      const { min, max } = getRaiseBounds();
+      targetBet = Math.min(max, min);
+    }
+
+    function act(type, raiseTotal = 0) {
+      if (!game || game.phase !== 'playing' || game.turnIdx < 0) return;
+      if (game.dealPauseActive) {
+        toast('กรุณากด "แจกเสร็จ → เริ่มจับเวลา!" ก่อนทำรายการ', 'info');
+        return;
+      }
+      const p = game.players[game.turnIdx];
+      const toCall = Math.max(0, game.currentBet - p.bet);
+
+      pushUndo();
+
+      if (type === 'fold') {
+        p.folded = true;
+        p.acted = true;
+        p.status = 'FOLD';
+        audio.feltTap();
+        logMsg(`${p.name} หมอบ (Fold)`);
+      } else if (type === 'check') {
+        if (toCall > 0) { undoStack.pop(); return; }
+        p.acted = true;
+        p.status = 'CHECK';
+        audio.feltTap();
+        logMsg(`${p.name} ผ่าน (Check)`);
+      } else if (type === 'call') {
+        const pay = Math.min(p.stack, toCall);
+        p.stack -= pay;
+        p.bet += pay;
+        p.totalContributed += pay;
+        p.acted = true;
+        if (p.stack === 0) { p.allIn = true; p.status = 'ALL-IN'; }
+        else p.status = 'CALL';
+        audio.chip();
+        logMsg(`${p.name} ตาม (Call ${money(pay)})${p.allIn ? ' [ALL-IN]' : ''}`);
+      } else if (type === 'raise') {
+        const max = p.bet + p.stack;
+        const min = Math.min(max, game.currentBet + game.lastFullRaise);
+        const tgt = Math.min(max, Math.floor(raiseTotal));
+        if (tgt < min && tgt < max) {
+          undoStack.pop();
+          toast(`ยอดขั้นต่ำคือ ${money(min)}`, 'err');
+          return;
+        }
+        const add = tgt - p.bet;
+        if (add <= 0) { undoStack.pop(); return; }
+        const diff = tgt - game.currentBet;
+        if (diff >= game.lastFullRaise) {
+          game.lastFullRaise = diff;
+          game.players.forEach(o => { if (o.id !== p.id && !o.folded && !o.allIn) o.acted = false; });
+        } else if (tgt > game.currentBet) {
+          game.players.forEach(o => { if (o.id !== p.id && !o.folded && !o.allIn) o.acted = false; });
+        }
+        p.stack -= add;
+        p.bet = tgt;
+        p.totalContributed += add;
+        p.acted = true;
+        if (tgt > game.currentBet) game.currentBet = tgt;
+        if (p.stack === 0) { p.allIn = true; p.status = 'ALL-IN'; }
+        else p.status = toCall === 0 ? 'BET' : 'RAISE';
+        audio.chip();
+        logMsg(`${p.name} ${p.status} เป็น ${money(tgt)}${p.allIn ? ' [ALL-IN]' : ''}`);
+      }
+
+      // Check uncontested winner
+      const alive = game.players.filter(x => !x.folded);
+      if (alive.length === 1) {
+        const w = alive[0];
+        const pot = getTotalPot();
+        w.stack += pot;
+        game.phase = 'ended';
+        game.turnIdx = -1;
+        game.lastResult = `🏆 ${w.name} ชนะรับกองกลาง ${money(pot)} (คนอื่นหมอบหมด)`;
+        stopShotClock();
+        audio.win();
+        logMsg(game.lastResult);
+        toast(`${w.name} ชนะ ${money(pot)}!`, 'ok');
+        saveState();
+        renderTable();
+        return;
+      }
+
+      if (isRoundDone()) {
+        advanceStage();
+      } else {
+        game.turnIdx = nextCanActIdx(game.turnIdx);
+        resetTargetBet();
+        saveState();
+        renderTable();
+        resetShotClock(true);
+      }
+    }
+
+    function advanceStage() {
+      stopShotClock();
+      game.players.forEach(p => { p.bet = 0; p.acted = false; });
+      game.currentBet = 0;
+      game.lastFullRaise = game.bb;
+
+      const alive = game.players.filter(p => !p.folded);
+      const canAct = alive.filter(p => !p.allIn);
+
+      if (game.stageIdx >= 3) {
+        game.stageIdx = 4;
+        game.phase = 'showdown';
+        game.turnIdx = -1;
+        saveState();
+        renderTable();
+        openShowdown();
+        return;
+      }
+
+      game.stageIdx += 1;
+      const stName = STAGES[game.stageIdx].key;
+      logMsg(`เข้าสู่รอบ ${stName} — ${STAGES[game.stageIdx].guide}`);
+
+      if (canAct.length <= 1) {
+        // Auto All-In Runout step-by-step
+        game.phase = 'runout';
+        game.turnIdx = -1;
+        saveState();
+        renderTable();
+        return;
+      }
+
+      game.phase = 'playing';
+      game.turnIdx = nextCanActIdx(game.dealerIdx);
+      resetTargetBet();
+      saveState();
+      renderTable();
+      resetShotClock(true);
+      toast(`รอบ ${stName}: ${STAGES[game.stageIdx].guide}`, 'info');
+    }
+
+    function openShowdown() {
+      const pots = calcPots();
+      const body = document.getElementById('showdown-body');
+      body.innerHTML = pots.map((pot, pi) => {
+        const elig = pot.eligible.map(id => game.players.find(p => p.id === id)).filter(Boolean);
+        return `
+          <div class="bg-[#0a1014] border border-slate-700/80 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <span class="text-sm font-bold text-amber-300">${pot.label}</span>
+              <span class="mono text-base font-bold text-emerald-400">${money(pot.amount)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${elig.map(pl => `
+                <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer">
+                  <input type="checkbox" class="sd-chk w-4 h-4 accent-amber-400" data-pi="${pi}" data-pid="${pl.id}" />
+                  <span class="text-sm text-white font-medium truncate">${pl.name}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-showdown').classList.remove('hidden');
+    }
+
+    function confirmShowdown() {
+      const pots = calcPots();
+      const chosen = [];
+      for (let i = 0; i < pots.length; i++) {
+        const ids = [...document.querySelectorAll(`.sd-chk[data-pi="${i}"]:checked`)].map(el => Number(el.dataset.pid));
+        if (!ids.length) { toast(`กรุณาเลือกผู้ชนะสำหรับ ${pots[i].label}`, 'err'); return; }
+        chosen.push(ids);
+      }
+
+      pushUndo();
+      const gainMap = {};
+      const n = game.players.length;
+      pots.forEach((pot, i) => {
+        const ws = [...chosen[i]].sort((a, b) => ((a - game.dealerIdx - 1 + n) % n) - ((b - game.dealerIdx - 1 + n) % n));
+        const base = Math.floor(pot.amount / ws.length);
+        let odd = pot.amount - base * ws.length;
+        ws.forEach(wid => {
+          const ex = odd > 0 ? 1 : 0;
+          if (odd > 0) odd--;
+          const g = base + ex;
+          game.players[wid].stack += g;
+          gainMap[wid] = (gainMap[wid] || 0) + g;
+        });
+      });
+
+      const summary = Object.entries(gainMap).map(([id, a]) => `${game.players[Number(id)].name} +${money(a)}`).join(', ');
+      game.lastResult = `🏆 สรุปผู้ชนะ: ${summary}`;
+      game.phase = 'ended';
+      logMsg(game.lastResult);
+      document.getElementById('modal-showdown').classList.add('hidden');
+      audio.win();
+      toast('จ่ายเงินรางวัลเรียบร้อย!', 'ok');
+      saveState();
+      renderTable();
+    }
+
+    // ---------------------------------------------------------
+    // 8. RENDER TABLE & DOCK
+    // ---------------------------------------------------------
+    function renderTable() {
+      if (!game) return;
+      document.getElementById('hdr-hand').textContent = game.handNumber;
+      document.getElementById('hdr-sb').textContent = fmt(game.sb);
+      document.getElementById('hdr-bb').textContent = fmt(game.bb);
+      const anteWrap = document.getElementById('hdr-ante-wrap');
+      if (game.ante > 0) {
+        anteWrap.classList.remove('hidden');
+        document.getElementById('hdr-ante').textContent = fmt(game.ante);
+      } else {
+        anteWrap.classList.add('hidden');
+      }
+
+      const stage = STAGES[game.stageIdx] || STAGES[0];
+      document.getElementById('hdr-stage-pill').textContent = stage.key;
+      document.getElementById('board-guide-text').textContent = stage.guide;
+
+      // Board card-back slots
+      document.querySelectorAll('#board-card-slots .card-slot').forEach((el, idx) => {
+        const shouldLit = idx < stage.slots;
+        const wasLit = el.classList.contains('lit');
+        if (shouldLit && !wasLit) el.classList.add('lit');
+        else if (!shouldLit && wasLit) el.classList.remove('lit');
+      });
+
+      // Pot & chip pile
+      const potTotal = getTotalPot();
+      document.getElementById('tbl-total-pot').textContent = money(potTotal);
+      const chipDefs = getChipDefs(game.chipTheme, game.chipValues);
+      const potBd = breakChips(potTotal, chipDefs);
+      document.getElementById('tbl-pot-chips').innerHTML = potBd.slice(0, 6).map(c => `
+        <div class="flex items-center gap-0.5 bg-black/40 border border-white/10 rounded-full pr-1.5 py-0.5">
+          ${chipHTML(c, 'xs')}<span class="mono text-[9px] text-amber-200 font-bold">×${c.count}</span>
+        </div>
+      `).join('');
+
+      const pots = calcPots();
+      document.getElementById('tbl-side-pots').innerHTML = pots.length > 1
+        ? pots.map(p => `<span class="px-2 py-0.5 rounded-full bg-black/55 border border-amber-400/40 text-[10px] mono text-amber-200">${p.label}: <strong class="text-white">${money(p.amount)}</strong></span>`).join('')
+        : '';
+
+      // Deal/Shuffle Pause Banner
+      const dp = document.getElementById('deal-pause-banner');
+      if (game.dealPauseActive && game.phase === 'playing') {
+        dp.classList.remove('hidden');
+        document.getElementById('deal-dealer-name').textContent = game.players[game.dealerIdx]?.name || '-';
+      } else {
+        dp.classList.add('hidden');
+      }
+
+      // Seats around oval
+      const layer = document.getElementById('seats-layer');
+      const layout = SEAT_LAYOUTS[game.players.length] || SEAT_LAYOUTS[6];
+      const avatarColors = ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e', '#a855f7', '#fb923c'];
+
+      layer.innerHTML = game.players.map((p, i) => {
+        const pos = layout[i] || { x: 50, y: 50 };
+        const isAct = game.phase === 'playing' && game.turnIdx === i;
+        const isD = i === game.dealerIdx;
+        const isSB = i === game.sbIdx;
+        const isBB = i === game.bbIdx;
+        const initial = (p.name || 'P').trim().charAt(0).toUpperCase();
+
+        // Compact stack bars beside pod
+        const sBd = breakChips(p.stack, chipDefs).slice(0, 4);
+        const miniStacks = sBd.map(c => {
+          const layers = Math.min(4, Math.max(1, c.count));
+          return `<div class="flex flex-col-reverse">${Array(layers).fill(`<div class="chip-disc" style="background:${c.bg};"></div>`).join('')}</div>`;
+        }).join('');
+
+        return `
+          <div class="seat-pos pointer-events-auto" style="left:${pos.x}%;top:${pos.y}%;" data-seat="${i}">
+            <div class="relative w-[108px] sm:w-[144px] rounded-2xl bg-[#0e151a]/95 border-2 ${isAct ? 'seat-active' : 'border-slate-600/80'} ${p.folded ? 'seat-folded' : ''} p-1.5 sm:p-2 shadow-2xl">
+
+              ${isAct ? `<div class="absolute -top-5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[9px] whitespace-nowrap shadow">ตาคุณ!</div>` : ''}
+
+              <!-- Pucks -->
+              <div class="absolute -top-2.5 left-1 flex items-center gap-0.5">
+                ${isD ? `<span class="w-5 h-5 rounded-full bg-white text-slate-950 font-extrabold text-[10px] flex items-center justify-center border border-amber-400 shadow">D</span>` : ''}
+                ${isSB ? `<span class="px-1 h-4 rounded-full bg-cyan-500 text-slate-950 font-bold text-[8px] flex items-center justify-center shadow">SB</span>` : ''}
+                ${isBB ? `<span class="px-1 h-4 rounded-full bg-amber-500 text-slate-950 font-bold text-[8px] flex items-center justify-center shadow">BB</span>` : ''}
+              </div>
+
+              <!-- Bet chip pile toward center -->
+              ${p.bet > 0 ? `<div class="bet-chip-anim absolute -top-2.5 right-1 px-1.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-400/80 text-[10px] mono font-bold text-emerald-300 shadow">${money(p.bet)}</div>` : ''}
+
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <div class="w-6 h-6 rounded-full text-[11px] font-bold text-slate-950 flex items-center justify-center shrink-0" style="background:${avatarColors[i % 6]}">${initial}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] sm:text-xs font-semibold text-white truncate leading-tight">${p.name}</div>
+                  <div class="mono text-xs sm:text-sm font-bold text-amber-300 leading-tight">${money(p.stack)}</div>
+                </div>
+              </div>
+
+              <div class="flex items-end justify-between mt-1 min-h-[14px]">
+                <div class="flex items-center gap-1">
+                  ${p.status ? `<span class="px-1.5 py-0.2 rounded bg-slate-800 border border-slate-600 text-[8px] sm:text-[9px] font-semibold text-slate-200">${p.status}</span>` : ''}
+                  ${game.tbCount > 0 ? `<span class="text-[8px] mono text-sky-300">TB:${p.tbLeft}</span>` : ''}
+                </div>
+                <div class="flex items-end gap-0.5">${miniStacks}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Dock mode switch
+      const dPlay = document.getElementById('dock-playing');
+      const dRun = document.getElementById('dock-runout');
+      const dEnd = document.getElementById('dock-ended');
+      dPlay.classList.add('hidden');
+      dRun.classList.add('hidden');
+      dEnd.classList.add('hidden');
+
+      if (game.phase === 'playing' && game.turnIdx >= 0) {
+        dPlay.classList.remove('hidden');
+        const ap = game.players[game.turnIdx];
+        const { toCall } = getRaiseBounds();
+        document.getElementById('dock-player-name').textContent = ap.name;
+        document.getElementById('dock-player-stack').textContent = money(ap.stack);
+        document.getElementById('dock-to-call').textContent = money(toCall);
+        renderBetDock(chipDefs);
+        renderShotClock();
+      } else if (game.phase === 'runout') {
+        dRun.classList.remove('hidden');
+        const nextName = game.stageIdx < 3 ? STAGES[game.stageIdx + 1].key : 'Showdown';
+        document.getElementById('btn-runout-next').textContent = `เปิดไพ่กลางจริง: ${nextName} →`;
+      } else {
+        dEnd.classList.remove('hidden');
+        document.getElementById('dock-ended-text').textContent = game.lastResult || 'จบตาแล้ว!';
+      }
+
+      document.getElementById('btn-mute').textContent = audio.muted ? '🔇' : '🔊';
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+    }
+
+    function renderBetDock(chipDefs) {
+      const { min, max, toCall } = getRaiseBounds();
+      const ap = game.players[game.turnIdx];
+      targetBet = Math.min(max, Math.max(min, targetBet));
+      const addAmt = Math.max(0, targetBet - ap.bet);
+
+      document.getElementById('bet-target-label').textContent = toCall === 0 ? 'เดิมพัน:' : 'เกทับเป็น:';
+      document.getElementById('bet-target-val').textContent = money(targetBet);
+      document.getElementById('bet-add-val').textContent = money(addAmt);
+
+      const cc = document.getElementById('btn-check-call');
+      if (toCall === 0) {
+        cc.textContent = 'ผ่าน (Check) [C]';
+      } else {
+        const pay = Math.min(ap.stack, toCall);
+        cc.textContent = pay < toCall ? `All-In Call ${money(pay)}` : `ตาม ${money(pay)} [C]`;
+      }
+
+      const rc = document.getElementById('btn-raise-confirm');
+      if (targetBet >= max && max > 0) rc.textContent = `All-In! ${money(targetBet)}`;
+      else rc.textContent = `${toCall === 0 ? 'เดิมพัน' : 'เกทับ'} ${money(targetBet)} [R]`;
+
+      const tray = document.getElementById('dock-chip-tray');
+      tray.innerHTML = chipDefs.map(c => `
+        <button data-v="${c.value}" class="chip-btn shrink-0 flex flex-col items-center gap-0.5" title="เพิ่ม ${money(c.value)}">
+          ${chipHTML(c, 'sm')}
+          <span class="mono text-[9px] text-slate-300">+${shortVal(c.value)}</span>
+        </button>
+      `).join('');
+      tray.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
+        const { max } = getRaiseBounds();
+        targetBet = Math.min(max, targetBet + Number(b.dataset.v));
+        audio.chip();
+        renderBetDock(chipDefs);
+      }));
+    }
+
+    // ---------------------------------------------------------
+    // 9. SETTINGS MENU & LOG
+    // ---------------------------------------------------------
+    function openSettings(tab = 'players') {
+      const totalAll = game.players.reduce((s, p) => s + p.stack + p.totalContributed, 0);
+      document.getElementById('audit-total-chips').textContent = money(totalAll);
+
+      document.getElementById('menu-players-list').innerHTML = game.players.map(p => `
+        <div class="bg-[#0a1014] border border-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-semibold text-white">${p.name}</div>
+            <div class="text-xs text-slate-400 mono">คงเหลือ: <span class="text-amber-300 font-bold">${money(p.stack)}</span></div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" min="1" step="10" value="${game.bb * 25}" data-pid="${p.id}" class="m-rebuy-val w-24 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs mono text-white" />
+            <button data-pid="${p.id}" class="btn-m-rebuy px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">+ เติมชิพ</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.btn-m-rebuy').forEach(b => b.addEventListener('click', () => {
+        const pid = Number(b.dataset.pid);
+        const inp = document.querySelector(`.m-rebuy-val[data-pid="${pid}"]`);
+        const add = Math.max(1, Number(inp.value) || 0);
+        game.players[pid].stack += add;
+        logMsg(`Rebuy: ${game.players[pid].name} +${money(add)}`);
+        audio.chip();
+        saveState();
+        openSettings('players');
+        renderTable();
+      }));
+
+      document.getElementById('m-timer-on').checked = game.timerEnabled;
+      document.getElementById('m-timer-sec').value = game.timerSec;
+      document.getElementById('m-timeout-act').value = game.timeoutAction;
+      document.getElementById('m-pause-shuffle').checked = game.pauseOnShuffle;
+      document.getElementById('m-sb').value = game.nextSb;
+      document.getElementById('m-bb').value = game.nextBb;
+      document.getElementById('m-ante').value = game.nextAnte;
+      document.getElementById('m-chip-theme').value = game.chipTheme;
+
+      const md = document.getElementById('manual-dealer-btns');
+      md.innerHTML = game.players.map((p, i) => `
+        <button data-d="${i}" class="md-btn px-2.5 py-1 rounded-lg text-xs border ${
+          i === game.dealerIdx ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-800 text-slate-200 border-slate-600 hover:border-amber-400'
+        }">${p.name}</button>
+      `).join('');
+      md.querySelectorAll('.md-btn').forEach(b => b.addEventListener('click', () => {
+        game.dealerIdx = Number(b.dataset.d);
+        logMsg(`ย้ายปุ่ม Dealer (D) ไปที่ ${game.players[game.dealerIdx].name}`);
+        saveState();
+        openSettings('shuffle');
+        renderTable();
+        toast(`ย้ายปุ่ม Dealer ไปที่ ${game.players[game.dealerIdx].name}`, 'ok');
+      }));
+
+      switchSettingsTab(tab);
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+
+    function switchSettingsTab(tab) {
+      ['players', 'timer', 'shuffle', 'reset'].forEach(t => {
+        document.getElementById(`stab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.stab-btn').forEach(b => {
+        const on = b.dataset.stab === tab;
+        b.className = `stab-btn px-3.5 py-2 rounded-t-xl text-xs font-semibold shrink-0 ${
+          on ? 'bg-[#0f161b] text-amber-300 border-t border-x border-slate-700/80' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 10. GLOBAL EVENTS & KEYBOARD SHORTCUTS
+    // ---------------------------------------------------------
+    function bindGlobalEvents() {
+      document.getElementById('btn-deal-done').addEventListener('click', () => {
+        if (!game) return;
+        game.dealPauseActive = false;
+        audio.chip();
+        renderTable();
+        resetShotClock(true);
+      });
+
+      document.getElementById('btn-fold').addEventListener('click', () => act('fold'));
+      document.getElementById('btn-check-call').addEventListener('click', () => {
+        const { toCall } = getRaiseBounds();
+        act(toCall === 0 ? 'check' : 'call');
+      });
+      document.getElementById('btn-raise-confirm').addEventListener('click', () => act('raise', targetBet));
+
+      document.getElementById('btn-bet-minus').addEventListener('click', () => {
+        const { min } = getRaiseBounds();
+        targetBet = Math.max(min, targetBet - game.bb);
+        audio.chip();
+        renderBetDock(getChipDefs(game.chipTheme, game.chipValues));
+      });
+      document.getElementById('btn-bet-plus').addEventListener('click', () => {
+        const { max } = getRaiseBounds();
+        targetBet = Math.min(max, targetBet + game.bb);
+        audio.chip();
+        renderBetDock(getChipDefs(game.chipTheme, game.chipValues));
+      });
+      document.getElementById('btn-bet-reset').addEventListener('click', () => {
+        resetTargetBet();
+        renderBetDock(getChipDefs(game.chipTheme, game.chipValues));
+      });
+
+      document.querySelectorAll('.q-bet-btn').forEach(b => b.addEventListener('click', () => {
+        const { min, max, toCall } = getRaiseBounds();
+        const p = game.players[game.turnIdx];
+        const pot = getTotalPot();
+        const q = b.dataset.q;
+        let t = min;
+        if (q === 'half') t = p.bet + toCall + Math.floor((pot + toCall) * 0.5);
+        else if (q === 'threeq') t = p.bet + toCall + Math.floor((pot + toCall) * 0.75);
+        else if (q === 'pot') t = p.bet + toCall + pot + toCall;
+        else if (q === 'allin') t = max;
+        targetBet = Math.min(max, Math.max(min, t));
+        audio.chip();
+        renderBetDock(getChipDefs(game.chipTheme, game.chipValues));
+      }));
+
+      // Timer controls
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        if (!game || !game.timerEnabled) return;
+        if (shotClockPaused) startShotClockLoop();
+        else { stopShotClock(); shotClockPaused = true; renderShotClock(); }
+      });
+      document.getElementById('btn-timer-add10').addEventListener('click', () => {
+        shotClockRem += 10;
+        audio.chip();
+        renderShotClock();
+      });
+      document.getElementById('btn-use-tb').addEventListener('click', () => {
+        const ap = game.players[game.turnIdx];
+        if (!ap || ap.tbLeft <= 0) return;
+        ap.tbLeft -= 1;
+        shotClockRem += game.tbSec;
+        audio.win();
+        toast(`${ap.name} ใช้ Time Bank +${game.tbSec}s (เหลือ ${ap.tbLeft})`, 'ok');
+        saveState();
+        renderTable();
+      });
+
+      document.getElementById('btn-runout-next').addEventListener('click', advanceStage);
+      document.getElementById('btn-next-hand').addEventListener('click', () => startNewHand(true));
+      document.getElementById('btn-confirm-showdown').addEventListener('click', confirmShowdown);
+
+      document.getElementById('btn-undo').addEventListener('click', () => {
+        if (!undoStack.length) return;
+        game = JSON.parse(undoStack.pop());
+        resetTargetBet();
+        saveState();
+        renderTable();
+        resetShotClock(game.phase === 'playing' && !game.dealPauseActive);
+        toast('ย้อนกลับ 1 ขั้นตอนแล้ว', 'info');
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        saveState();
+        renderTable();
+      });
+
+      document.getElementById('btn-open-log').addEventListener('click', () => {
+        document.getElementById('log-list').innerHTML = game.logs.length
+          ? game.logs.map(l => `<div class="py-1 border-b border-slate-800/70 text-slate-300">${l}</div>`).join('')
+          : `<div class="text-slate-500 text-center py-6">ยังไม่มีประวัติการเล่น</div>`;
+        document.getElementById('modal-log').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-log').addEventListener('click', () => document.getElementById('modal-log').classList.add('hidden'));
+
+      document.getElementById('btn-open-settings').addEventListener('click', () => openSettings('players'));
+      document.getElementById('btn-hdr-blinds').addEventListener('click', () => openSettings('timer'));
+      document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.querySelectorAll('.stab-btn').forEach(b => b.addEventListener('click', () => switchSettingsTab(b.dataset.stab)));
+
+      document.getElementById('btn-save-timer-rules').addEventListener('click', () => {
+        game.timerEnabled = document.getElementById('m-timer-on').checked;
+        game.timerSec = Math.max(5, Math.min(300, Number(document.getElementById('m-timer-sec').value) || 30));
+        game.timeoutAction = document.getElementById('m-timeout-act').value;
+        game.pauseOnShuffle = document.getElementById('m-pause-shuffle').checked;
+        game.nextSb = Math.max(1, Number(document.getElementById('m-sb').value) || 1);
+        game.nextBb = Math.max(game.nextSb + 1, Number(document.getElementById('m-bb').value) || game.nextSb * 2);
+        game.nextAnte = Math.max(0, Number(document.getElementById('m-ante').value) || 0);
+        saveState();
+        renderShotClock();
+        toast('บันทึกการตั้งค่าเรียบร้อยแล้ว', 'ok');
+      });
+
+      document.getElementById('btn-shuffle-seats-live').addEventListener('click', () => {
+        for (let i = game.players.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [game.players[i], game.players[j]] = [game.players[j], game.players[i]];
+        }
+        game.players.forEach((p, idx) => p.id = idx);
+        audio.shuffle();
+        logMsg('สับที่นั่งสุ่มใหม่รอบโต๊ะ');
+        saveState();
+        renderTable();
+        document.querySelectorAll('.seat-pos > div').forEach(el => {
+          el.classList.remove('seat-shuffle-flash');
+          void el.offsetWidth;
+          el.classList.add('seat-shuffle-flash');
+        });
+        toast('สับที่นั่งสุ่มใหม่แล้ว!', 'ok');
+      });
+
+      document.getElementById('btn-rand-dealer-live').addEventListener('click', () => {
+        game.dealerIdx = Math.floor(Math.random() * game.players.length);
+        audio.shuffle();
+        logMsg(`สุ่มปุ่ม Dealer (D) ใหม่ → ${game.players[game.dealerIdx].name}`);
+        saveState();
+        openSettings('shuffle');
+        renderTable();
+        toast(`ปุ่ม Dealer อยู่ที่ ${game.players[game.dealerIdx].name}`, 'ok');
+      });
+
+      document.querySelectorAll('.lfelt-btn').forEach(b => b.addEventListener('click', () => {
+        game.felt = b.dataset.lfelt;
+        applyFeltTheme(game.felt);
+        saveState();
+      }));
+
+      document.getElementById('m-chip-theme').addEventListener('change', e => {
+        game.chipTheme = e.target.value;
+        saveState();
+        renderTable();
+      });
+
+      document.getElementById('btn-void-hand').addEventListener('click', () => {
+        game.players.forEach(p => {
+          p.stack += p.totalContributed;
+          p.bet = 0; p.totalContributed = 0;
+        });
+        game.phase = 'ended';
+        game.lastResult = 'ยกเลิกตานี้และคืนชิพทุกคนแล้ว';
+        logMsg(game.lastResult);
+        document.getElementById('modal-settings').classList.add('hidden');
+        saveState();
+        renderTable();
+      });
+
+      document.getElementById('btn-full-reset').addEventListener('click', () => {
+        stopShotClock();
+        if (blindInterval) clearInterval(blindInterval);
+        localStorage.removeItem(STORAGE_KEY);
+        game = null;
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-setup').classList.remove('hidden');
+        renderSetup();
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', e => {
+        if (!game || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        const k = e.key.toLowerCase();
+        if (k === ' ') {
+          e.preventDefault();
+          if (game.dealPauseActive) document.getElementById('btn-deal-done').click();
+          else document.getElementById('btn-timer-toggle').click();
+        } else if (k === 'f') act('fold');
+        else if (k === 'c') {
+          const { toCall } = getRaiseBounds();
+          act(toCall === 0 ? 'check' : 'call');
+        } else if (k === 'r') act('raise', targetBet);
+        else if (k === 'u') document.getElementById('btn-undo').click();
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 11. INIT
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSetup();
+      bindSetup();
+      bindGlobalEvents();
+    });
+  </script>
+</body>
+</html>
